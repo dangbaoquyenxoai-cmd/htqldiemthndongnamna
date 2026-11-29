@@ -226,6 +226,27 @@ create policy appeals_insert on public.appeals for insert to authenticated with 
 drop policy if exists appeal_actions_insert on public.appeal_actions;
 create policy appeal_actions_insert on public.appeal_actions for insert to authenticated with check(private.is_admin() or exists(select 1 from public.appeals a join public.enrollments e on e.id=a.enrollment_id where a.id=appeal_id and private.teaches_section(e.course_section_id)) or exists(select 1 from public.appeals a join public.students s on s.id=a.student_id where a.id=appeal_id and private.manages_class(s.class_id)));
 
+drop policy if exists sections_read on public.course_sections;
+create policy sections_read on public.course_sections for select to authenticated using (
+ private.is_admin() or private.teaches_section(id) or exists(
+  select 1 from public.enrollments e join public.students s on s.id=e.student_id
+  where e.course_section_id=course_sections.id and private.manages_class(s.class_id)
+ )
+);
+drop policy if exists components_read on public.grade_components;
+create policy components_read on public.grade_components for select to authenticated using (
+ private.is_admin() or private.teaches_section(course_section_id) or exists(
+  select 1 from public.enrollments e join public.students s on s.id=e.student_id
+  where e.course_section_id=grade_components.course_section_id and private.manages_class(s.class_id)
+ )
+);
+drop policy if exists subjects_read on public.subjects;
+create policy subjects_read on public.subjects for select to authenticated using (
+ private.is_admin()
+ or faculty_id in (select t.faculty_id from public.teachers t where t.id=private.current_teacher_id())
+ or exists(select 1 from public.course_sections cs where cs.subject_id=subjects.id and private.teaches_section(cs.id))
+);
+
 create index if not exists idx_appeal_actions_appeal on public.appeal_actions(appeal_id);
 create index if not exists idx_appeal_actions_actor on public.appeal_actions(actor_id);
 create index if not exists idx_appeals_enrollment on public.appeals(enrollment_id);
