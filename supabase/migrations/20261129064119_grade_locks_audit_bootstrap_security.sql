@@ -193,16 +193,19 @@ begin
 end $$;
 
 -- Remove broad ALL policies that overlap read policies; retain explicit admin writes.
-do $$
-declare p record;
+do $
+declare t text;
 begin
- for p in select tablename,policyname from pg_policies where schemaname='public' and policyname like '%_admin_write' loop
-  execute format('drop policy %I on public.%I',p.policyname,p.tablename);
-  execute format('create policy %I on public.%I for insert to authenticated with check(private.is_admin())',p.tablename||'_admin_insert',p.tablename);
-  execute format('create policy %I on public.%I for update to authenticated using(private.is_admin()) with check(private.is_admin())',p.tablename||'_admin_update',p.tablename);
-  execute format('create policy %I on public.%I for delete to authenticated using(private.is_admin())',p.tablename||'_admin_delete',p.tablename);
+ for t in select distinct tablename from pg_policies where schemaname='public' and (policyname like '%_admin_write' or policyname like '%_admin_insert' or policyname like '%_admin_update' or policyname like '%_admin_delete') loop
+  execute format('drop policy if exists %I on public.%I',t||'_admin_write',t);
+  execute format('drop policy if exists %I on public.%I',t||'_admin_insert',t);
+  execute format('drop policy if exists %I on public.%I',t||'_admin_update',t);
+  execute format('drop policy if exists %I on public.%I',t||'_admin_delete',t);
+  execute format('create policy %I on public.%I for insert to authenticated with check(private.is_admin())',t||'_admin_insert',t);
+  execute format('create policy %I on public.%I for update to authenticated using(private.is_admin()) with check(private.is_admin())',t||'_admin_update',t);
+  execute format('create policy %I on public.%I for delete to authenticated using(private.is_admin())',t||'_admin_delete',t);
  end loop;
-end $$;
+end $;
 drop policy if exists students_homeroom_update on public.students;
 drop policy if exists students_admin_update on public.students;
 drop policy if exists students_scoped_update on public.students;
