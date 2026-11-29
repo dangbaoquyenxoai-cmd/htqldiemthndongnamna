@@ -15,3 +15,7 @@ Mở `/setup`, đăng ký tài khoản quản trị đầu tiên. Sau khi xác m
 - Giáo viên chủ nhiệm chỉ quản lý lớp được phân công; giáo viên giảng dạy chỉ xem học phần được phân công.
 - Điểm đã chốt bị khóa; chỉ Admin được mở khóa kèm lý do. Lịch sử điểm và nhật ký thao tác được ghi tự động.
 - Phân quyền dữ liệu thực thi tại PostgreSQL RLS.
+
+## Cấu hình xác minh email
+
+Trong Supabase Dashboard → Authentication → URL Configuration, đặt Site URL thành `https://htqldsv-thndnna.vercel.app` và thêm Redirect URL `https://htqldsv-thndnna.vercel.app/**` (cùng URL localhost nếu phát triển cục bộ). Mã đăng ký đã gửi redirect về `/setup` hoặc `/login` trên domain này.
