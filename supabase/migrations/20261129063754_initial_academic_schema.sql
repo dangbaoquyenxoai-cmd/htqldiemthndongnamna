@@ -36,7 +36,7 @@ create table public.appeals (id uuid not null default gen_random_uuid(),
   submitted_at timestamp with time zone not null default now(),
   resolved_at timestamp with time zone);
 
-create table public.audit_logs (id bigint not null,
+create table public.audit_logs (id bigint generated always as identity not null,
   actor_id uuid,
   action text not null,
   table_name text not null,
